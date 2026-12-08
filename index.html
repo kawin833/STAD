@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>แบบทดสอบ STAD</title><link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;800&display=swap" rel="stylesheet"><style>
+:root{--p:#6b4cf0;--ink:#1e1147;--bg:#f3effe}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Prompt,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.w{max-width:560px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:22px;margin:8px 0 16px;text-align:center}
+.card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 8px 26px #5b3fd01a;margin-bottom:14px}
+input{width:100%;font:inherit;font-size:16px;padding:14px;border:2px solid #ece6ff;border-radius:14px;background:#faf8ff;margin-bottom:10px;outline:0}
+input:focus{border-color:var(--p)}
+.btn{display:block;width:100%;font:inherit;font-weight:800;font-size:17px;padding:15px;border:0;border-radius:16px;background:linear-gradient(#8f74ff,#6b4cf0);color:#fff;cursor:pointer;margin-top:8px;transition:transform .15s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.5}
+.btn.g{background:#efe9ff;color:var(--p)}
+.qb{margin-bottom:18px}
+.q{font-weight:600;margin-bottom:10px;line-height:1.6}
+.opt{display:flex;gap:10px;align-items:center;padding:12px;border:2px solid #ece6ff;border-radius:14px;margin-bottom:8px;cursor:pointer;background:#faf8ff;transition:all .2s}
+.opt input{width:auto;margin:0}
+.opt.on{border-color:var(--p);background:#efe9ff}
+.opt span{font-size:15px;line-height:1.5}
+.hd{font-size:13px;color:#7a70a8;text-align:center}
+.score{font-size:56px;font-weight:800;text-align:center;color:var(--p);margin:8px 0}
+.row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:#faf8ff;margin-bottom:8px;animation:in .4s ease both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.row.me{background:#fff3d6}
+.rk{width:30px;text-align:center;font-weight:800;color:#8d82bd}
+.rk.t{color:#d99200;font-size:20px}
+.nm{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc{font-weight:800;color:var(--p);text-align:right}
+.tm{font-size:12px;color:#8d82bd;text-align:right}
+.hide{display:none!important}
+.err{color:#d6336c;font-size:14px;min-height:22px;margin-bottom:4px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e1147;color:#fff;padding:12px 18px;border-radius:99px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center}
+#toast.o{opacity:1}
+</style></head><body><div class="w">
+<div id="login"><h1>แบบทดสอบ STAD</h1><div class="card"><input id="nm" maxlength="60" placeholder="ชื่อ-นามสกุล" autocomplete="off"><input id="sid" maxlength="20" placeholder="เลขที่ / รหัสนักเรียน" autocomplete="off"><div class="err" id="le"></div><button class="btn" id="go">เริ่มทำข้อสอบ</button></div><button class="btn g" id="gb">ดูอันดับคะแนน</button></div>
+<div id="quiz" class="hide"><h1>ตอบให้ครบทั้ง 10 ข้อ</h1><div class="card" id="qs"></div><button class="btn" id="sub">ส่งคำตอบ</button></div>
+<div id="result" class="hide"><h1>ผลคะแนนของคุณ</h1><div class="card"><div class="hd" id="who"></div><div class="score" id="scr"></div></div><div class="card"><h1 style="margin:0 0 12px">อันดับคะแนน</h1><div id="board1"></div></div></div>
+<div id="bv" class="hide"><h1>อันดับคะแนน</h1><div class="card" id="board2"></div><button class="btn g" id="bk">กลับ</button></div>
+</div><div id="toast"></div>
+<script>
+const U='https://pivkjselpdlickyunabs.supabase.co',K='sb_publishable_BbBmx5l0x15EkX4Ut2_ugA_2MEm-vVV',$=s=>document.querySelector(s),LT=['ก','ข','ค','ง'];
+const Q=[
+{q:'ใครเป็นผู้พัฒนาแนวคิดการจัดการเรียนรู้แบบ STAD?',o:['Jean Piaget','Lev Vygotsky','John Dewey','Robert E. Slavin']},
+{q:'แนวคิด STAD ได้รับการพัฒนาจากมหาวิทยาลัยใด?',o:['มหาวิทยาลัยสแตนฟอร์ด','มหาวิทยาลัยฮาร์วาร์ด','มหาวิทยาลัยจอห์นส์ ฮอปกินส์','มหาวิทยาลัยออกซ์ฟอร์ด']},
+{q:'STAD ย่อมาจากคำว่าอะไร?',o:['Student Teams-Achievement Divisions','Student Teaching and Development','Study Teams and Discussion','Student Training and Assessment']},
+{q:'STAD จัดอยู่ในรูปแบบการเรียนรู้ประเภทใด?',o:['การเรียนรู้แบบบรรยาย','การเรียนรู้แบบร่วมมือ','การเรียนรู้แบบรายบุคคล','การเรียนรู้แบบทดลอง']},
+{q:'การจัดกลุ่มนักเรียนตามแนวคิด STAD ควรมีลักษณะอย่างไร?',o:['แบ่งกลุ่มตามเพศ','แบ่งกลุ่มตามความสมัครใจเท่านั้น','แบ่งกลุ่มตามผลการเรียนที่เหมือนกัน','แบ่งกลุ่มแบบคละความสามารถ']},
+{q:'ในขั้นนำเสนอบทเรียน ใครเป็นผู้ทำหน้าที่หลัก?',o:['นักเรียนทุกคน','ครูผู้สอน','หัวหน้ากลุ่ม','ผู้ปกครอง']},
+{q:'กิจกรรมใดเหมาะสมกับขั้น Team Study ของ STAD?',m:1,o:['ต่างคนต่างทำงานโดยไม่ปรึกษากัน','ช่วยกันอธิบายเนื้อหาให้เพื่อน','ผลัดกันตั้งคำถามและตอบคำถาม','ทำงานร่วมกันเป็นคู่ภายในกลุ่ม']},
+{q:'จุดมุ่งหมายสำคัญของการเรียนรู้แบบ STAD คืออะไร?',o:['ให้ผู้เรียนแข่งขันกันเพียงอย่างเดียว','ให้ครูเป็นผู้ถ่ายทอดความรู้ทั้งหมด','ส่งเสริมให้ผู้เรียนช่วยเหลือกันและพัฒนาผลสัมฤทธิ์ทางการเรียน','ลดการทำกิจกรรมกลุ่ม']},
+{q:'หลังจากนักเรียนทำกิจกรรมกลุ่มแล้ว ขั้นตอนใดที่ใช้ประเมินความรู้ของนักเรียนเป็นรายบุคคล?',o:['การนำเสนอบทเรียน','การทำแบบทดสอบรายบุคคล','การแบ่งกลุ่ม','การมอบหมายงานกลุ่ม']},
+{q:'ข้อใดเป็นประโยชน์ของการเรียนรู้แบบ STAD?',o:['ทำให้ผู้เรียนไม่ต้องรับผิดชอบงาน','ส่งเสริมการช่วยเหลือและการทำงานร่วมกัน','ทำให้ผู้เรียนเรียนรู้เฉพาะจากครู','ลดการมีส่วนร่วมของสมาชิกในกลุ่ม']}
+];
+let sid='',name='',start=0,rt;
+const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const api=async(f,b)=>{try{const r=await fetch(U+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json();return r.ok&&j!==null?j:{e:'net'}}catch(x){return{e:'net'}}};
+const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('o');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('o'),2200)};
+function show(id){['login','quiz','result','bv'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));clearInterval(rt);if(id==='result'||id==='bv'){loadBoard();rt=setInterval(loadBoard,5000)}window.scrollTo(0,0)}
+function buildQuiz(){$('#qs').innerHTML=Q.map((x,i)=>`<div class="qb"><div class="q">${i+1}. ${E(x.q)}${x.m?' <small style="color:#8d82bd">(เลือกได้มากกว่า 1 ข้อ)</small>':''}</div>${x.o.map((t,j)=>`<label class="opt"><input type="${x.m?'checkbox':'radio'}" name="q${i+1}" value="${LT[j]}"><span>${LT[j]}. ${E(t)}</span></label>`).join('')}</div>`).join('')}
+document.addEventListener('change',e=>{if(!e.target.matches('input[name^=q]'))return;document.querySelectorAll(`input[name="${e.target.name}"]`).forEach(r=>r.closest('.opt').classList.toggle('on',r.checked))});
+function showResult(score){$('#who').textContent=`${name} · เลขที่ ${sid}`;$('#scr').textContent=score+' / 10';show('result')}
+async function loadBoard(){const b=await api('quiz_board',{});if(!Array.isArray(b))return;const h=b.length?b.map((r,i)=>`<div class="row${r.n===name&&sid?' me':''}"><div class="rk${i<3?' t':''}">${i+1}</div><div class="nm">${E(r.n)}</div><div><div class="sc">${r.s}/10</div><div class="tm">${fmt(r.t)}</div></div></div>`).join(''):'<div class="hd">ยังไม่มีคะแนน</div>';$('#board1').innerHTML=h;$('#board2').innerHTML=h}
+$('#go').onclick=async()=>{name=$('#nm').value.trim().replace(/\s+/g,' ');sid=$('#sid').value.trim();$('#le').textContent='';if(!name||!sid){$('#le').textContent='กรอกชื่อและเลขที่ให้ครบ';return}if(name.length>60||sid.length>20){$('#le').textContent='ชื่อไม่เกิน 60 ตัว เลขที่ไม่เกิน 20 ตัว';return}
+const x=await api('quiz_status',{p_sid:sid,p_name:name});if(x.e==='mismatch'){$('#le').textContent='เลขนี้ถูกใช้แล้วกับชื่ออื่น ตรวจสอบอีกครั้ง';return}if(x.e){$('#le').textContent='เชื่อมต่อไม่ได้ ลองใหม่';return}if(x.s==='done'){showResult(x.score);return}buildQuiz();start=Date.now();show('quiz')};
+$('#sub').onclick=async()=>{const p={},miss=[];for(let i=1;i<=10;i++){const v=[...document.querySelectorAll(`input[name=q${i}]:checked`)].map(e=>e.value).join('');p[i]=v;if(!v)miss.push(i)}
+if(miss.length){toast('ยังไม่ได้ตอบข้อ '+miss.join(', '));document.querySelector(`input[name=q${miss[0]}]`).closest('.qb').scrollIntoView({behavior:'smooth',block:'center'});return}
+$('#sub').disabled=true;const x=await api('quiz_submit',{p_sid:sid,p_name:name,p_ans:p,p_secs:Math.round((Date.now()-start)/1000)});$('#sub').disabled=false;
+if(x.e==='done'){const s=await api('quiz_status',{p_sid:sid,p_name:name});if(s.s==='done')showResult(s.score);return}
+if(x.e||x.score===undefined){toast('ส่งไม่สำเร็จ ลองใหม่');return}showResult(x.score)};
+$('#gb').onclick=()=>show('bv');$('#bk').onclick=()=>show('login');
+show('login');
+</script></body></html>
